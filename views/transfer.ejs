@@ -1,0 +1,128 @@
+<% title = '移库管理 - WMS'; currentPage = 'transfer'; %>
+
+<h4 class="mb-3"><i class="bi bi-arrow-left-right"></i> 移库管理</h4>
+
+<div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-plus-circle"></i> 新建移库单</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">商品 <span class="text-danger">*</span></label>
+                    <select name="product_id" id="transferProduct" class="form-select" required>
+                        <option value="">请选择商品</option>
+                        <% products.forEach(function(p) { %>
+                        <option value="<%= p.id %>"><%= p.name %> (<%= p.barcode %>)</option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">移库数量 <span class="text-danger">*</span></label>
+                    <input type="number" name="quantity" class="form-control" required min="1" value="1">
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">源库位 <span class="text-danger">*</span></label>
+                    <select name="from_location_id" id="fromLocation" class="form-select" required>
+                        <option value="">请选择源库位</option>
+                        <% locations.forEach(function(l) { %>
+                        <option value="<%= l.id %>"><%= l.code %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">目标库位 <span class="text-danger">*</span></label>
+                    <select name="to_location_id" class="form-select" required>
+                        <option value="">请选择目标库位</option>
+                        <% locations.forEach(function(l) { %>
+                        <option value="<%= l.id %>"><%= l.code %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">操作员 <span class="text-danger">*</span></label>
+                    <div class="row">
+                        <div class="col-7"><input type="text" name="operator" class="form-control" required placeholder="操作员姓名"></div>
+                        <div class="col-5"><input type="text" name="remark" class="form-control" placeholder="备注"></div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-info text-white"><i class="bi bi-check-lg"></i> 确认移库</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">关键词搜索</label>
+                <input type="text" name="keyword" class="form-control" placeholder="商品名称 / 条码" value="<%= typeof keyword !== 'undefined' ? keyword : '' %>">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">开始日期</label>
+                <input type="date" name="date_from" class="form-control" value="<%= typeof date_from !== 'undefined' ? date_from : '' %>">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">结束日期</label>
+                <input type="date" name="date_to" class="form-control" value="<%= typeof date_to !== 'undefined' ? date_to : '' %>">
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+                <a href="/transfer" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header fw-semibold"><i class="bi bi-list-ul"></i> 移库记录</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>移库单号</th><th>商品</th><th>条码</th><th>数量</th><th>源库位</th><th>目标库位</th><th>操作员</th><th>备注</th><th>时间</th><% if (user && user.can_delete) { %><th>操作</th><% } %></tr>
+            </thead>
+            <tbody>
+                <% records.forEach(function(r) { %>
+                <tr>
+                    <td><code><%= r.order_no %></code></td>
+                    <td><%= r.product_name %></td>
+                    <td><small><%= r.barcode %></small></td>
+                    <td><%= r.quantity %></td>
+                    <td><%= r.from_code %></td>
+                    <td><%= r.to_code %></td>
+                    <td><%= r.operator %></td>
+                    <td><small><%= r.remark || '-' %></small></td>
+                    <td><small><%= r.created_at %></small></td>
+                    <% if (user && user.can_delete) { %>
+                    <td>
+                        <form method="POST" action="/transfer/delete/<%= r.id %>" style="display:inline;"
+                              onsubmit="return confirm('确定删除移库记录【<%= r.order_no %>】？将恢复源库位库存并扣减目标库位库存。')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                    <% } %>
+                </tr>
+                <% }); %>
+                <% if (records.length === 0) { %>
+                <tr><td colspan="<%= (user && user.can_delete) ? 10 : 9 %>" class="text-center text-muted py-4">暂无移库记录</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById('transferProduct').addEventListener('change', function() {
+    var pid = this.value;
+    if (!pid) return;
+    fetch('/api/inventory?product_id=' + pid)
+        .then(r => r.json())
+        .then(data => {
+            var sel = document.getElementById('fromLocation');
+            sel.innerHTML = '<option value="">请选择源库位</option>';
+            data.forEach(function(item) {
+                sel.innerHTML += '<option value="' + item.location_id + '">' + item.code + ' (库存: ' + item.quantity + ')</option>';
+            });
+        });
+});
+</script>

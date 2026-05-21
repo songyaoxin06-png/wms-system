@@ -1,0 +1,59 @@
+<% title = '库存查询 - WMS'; currentPage = 'inventory'; %>
+
+<h4 class="mb-3"><i class="bi bi-clipboard-data"></i> 库存查询</h4>
+
+<div class="card">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">关键词搜索</label>
+                <input type="text" name="keyword" class="form-control" placeholder="商品名称 / 条码 / 商家" value="<%= keyword %>">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">库位筛选</label>
+                <select name="location_id" class="form-select">
+                    <option value="">全部库位</option>
+                    <% locations.forEach(function(l) { %>
+                    <option value="<%= l.id %>" <%= selected_location == String(l.id) ? 'selected' : '' %>>
+                        <%= l.code %> (<%= l.name %>)
+                    </option>
+                    <% }); %>
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+                <a href="/inventory" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header fw-semibold">
+        <i class="bi bi-boxes"></i> 库存列表
+        <span class="text-muted ms-2">（仅显示有库存的记录）</span>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>商品条码</th><th>商品名称</th><th>商家</th><th>库位</th><th>数量</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% rows.forEach(function(r) { %>
+                <tr>
+                    <td><code><%= r.barcode %></code></td>
+                    <td><%= r.product_name %></td>
+                    <td><%= r.supplier %></td>
+                    <td><%= r.location_code %> (<%= r.location_name %>)</td>
+                    <td><strong><%= r.quantity %></strong></td>
+                </tr>
+                <% }); %>
+                <% if (rows.length === 0) { %>
+                <tr><td colspan="5" class="text-center text-muted py-4">暂无库存数据</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+body { background: #f0f2f5; font-family: 'Microsoft YaHei', sans-serif; }
+.navbar-brand { font-weight: 700; letter-spacing: 1px; }
+.sidebar {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+    min-height: calc(100vh - 56px); position: fixed; top: 56px; left: 0;
+    width: 220px; z-index: 100; padding-top: 20px;
+}
+.sidebar .nav-link { color: #a8b2c1; padding: 12px 20px; border-left: 3px solid transparent; transition: all 0.2s; }
+.sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,0.05); border-left-color: #4e8cff; }
+.sidebar .nav-link i { margin-right: 10px; width: 20px; text-align: center; }
+.sidebar .nav-section { color: #6c757d; font-size: 0.75rem; text-transform: uppercase; padding: 20px 20px 8px; letter-spacing: 1px; }
+.main-content { margin-left: 220px; padding: 24px; }
+.card { border: none; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); transition: box-shadow 0.2s; margin-bottom: 1.5rem; }
+.card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.stat-card { border-radius: 10px; border: none; }
+.stat-card .stat-icon { font-size: 2rem; opacity: 0.8; }
+.stat-card .stat-value { font-size: 1.8rem; font-weight: 700; }
+.stat-card .stat-label { font-size: 0.85rem; opacity: 0.8; }
+.btn-primary { background: #4e8cff; border-color: #4e8cff; }
+.table th { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; color: #6c757d; }
+.badge-in { background: #d4edda; color: #155724; }
+.badge-out { background: #f8d7da; color: #721c24; }
+.badge-transfer { background: #d1ecf1; color: #0c5460; }

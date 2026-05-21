@@ -1,0 +1,70 @@
+<% title = '操作记录 - WMS'; currentPage = 'records'; %>
+
+<h4 class="mb-3"><i class="bi bi-journal-text"></i> 操作记录</h4>
+
+<div class="card">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">操作类型</label>
+                <select name="type" class="form-select">
+                    <option value="">全部类型</option>
+                    <option value="入库" <%= type === '入库' ? 'selected' : '' %>>入库</option>
+                    <option value="移库" <%= type === '移库' ? 'selected' : '' %>>移库</option>
+                    <option value="出库" <%= type === '出库' ? 'selected' : '' %>>出库</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">操作员</label>
+                <input type="text" name="operator" class="form-control" placeholder="操作员姓名" value="<%= operator %>">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">开始日期</label>
+                <input type="date" name="date_from" class="form-control" value="<%= date_from %>">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">结束日期</label>
+                <input type="date" name="date_to" class="form-control" value="<%= date_to %>">
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+                <a href="/records" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header fw-semibold">
+        <i class="bi bi-list-ol"></i> 记录列表
+        <span class="text-muted ms-2">（共 <%= records.length %> 条）</span>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>操作类型</th><th>单号</th><th>商品</th><th>数量</th><th>库位</th><th>操作员</th><th>备注</th><th>时间</th></tr>
+            </thead>
+            <tbody>
+                <% records.forEach(function(r) { %>
+                <tr>
+                    <td>
+                        <% if (r.type === '入库') { %><span class="badge badge-in">入库</span>
+                        <% } else if (r.type === '出库') { %><span class="badge badge-out">出库</span>
+                        <% } else { %><span class="badge badge-transfer">移库</span><% } %>
+                    </td>
+                    <td><code><%= r.order_no %></code></td>
+                    <td><%= r.product_name %></td>
+                    <td><%= r.quantity %></td>
+                    <td><small><%= r.location %></small></td>
+                    <td><%= r.operator %></td>
+                    <td><small><%= r.remark || '-' %></small></td>
+                    <td><small><%= r.created_at %></small></td>
+                </tr>
+                <% }); %>
+                <% if (records.length === 0) { %>
+                <tr><td colspan="8" class="text-center text-muted py-4">暂无匹配记录</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>

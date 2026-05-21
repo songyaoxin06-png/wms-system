@@ -1,0 +1,39 @@
+<% title = (product ? '编辑商品' : '添加商品') + ' - WMS'; currentPage = 'products'; %>
+
+<h4 class="mb-4">
+    <i class="bi bi-<%= product ? 'pencil' : 'plus-circle' %>"></i>
+    <%= product ? '编辑商品' : '添加商品' %>
+</h4>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">商品条码 <span class="text-danger">*</span></label>
+                    <input type="text" name="barcode" class="form-control" required
+                           value="<%= product ? product.barcode : '' %>" placeholder="输入商品条码">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">商品名称 <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control" required
+                           value="<%= product ? product.name : '' %>" placeholder="输入商品名称">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">商家</label>
+                    <input type="text" name="supplier" class="form-control"
+                           value="<%= product ? product.supplier : '' %>" placeholder="输入商家名称">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">描述</label>
+                    <input type="text" name="description" class="form-control"
+                           value="<%= product ? product.description : '' %>" placeholder="商品描述（可选）">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+            <a href="/products" class="btn btn-secondary">取消</a>
+        </form>
+    </div>
+</div>
